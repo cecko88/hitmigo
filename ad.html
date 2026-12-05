@@ -16,7 +16,7 @@ async function start(){
  const id=new URLSearchParams(location.search).get("id");
  if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){status.textContent="Невалиден адрес на обява.";status.className="notice";return;}
  try{
-  const {data:ad,error}=await db.from("ads").select("id,title,description,price,category,city,image_url,attributes,car_brand,car_model,created_at").eq("id",id).maybeSingle();
+  const {data:ad,error}=await db.from("ads").select("id,title,description,price,category,city,image_url,attributes,car_brand,car_model,created_at,user_id").eq("id",id).maybeSingle();
   if(error)throw error;
   if(!ad){status.textContent="Обявата не е намерена или вече е изтрита.";return;}
   document.title=(ad.title||"Обява")+" | Hitmigo";
@@ -28,9 +28,16 @@ async function start(){
   detail.append(box);
   const desc=node("section","panel");desc.append(node("h2","","Описание"),node("p","description",ad.description||"Няма добавено описание."));detail.append(desc);
   const attributes=ad.attributes&&typeof ad.attributes==="object"&&!Array.isArray(ad.attributes)?ad.attributes:{};
-  const values=Object.entries(attributes).filter(([k,v])=>v!==null&&v!==undefined&&String(v).trim());
+  const values=Object.entries(attributes).filter(([k,v])=>k!=="Телефон за връзка"&&v!==null&&v!==undefined&&String(v).trim());
   if(ad.car_brand&&!attributes["Марка"])values.push(["Марка",ad.car_brand]);
   if(ad.car_model&&!attributes["Модел"])values.push(["Модел",ad.car_model]);
+  const contact=attributes["Телефон за връзка"];
+  if(contact){const section=node("section","panel");section.append(node("h2","","Връзка с продавача"));const a=node("a","","📞 "+contact);a.href="tel:"+String(contact).replace(/[^+0-9]/g,"");section.append(a);detail.append(section);}
+  const messageSection=node("section","panel");messageSection.append(node("h2","","Свържи се с продавача"));
+  const messageLink=node("a","","✉️ Пиши на продавача");
+  messageLink.href="messages.html?ad="+encodeURIComponent(ad.id);
+  messageSection.append(messageLink,node("p","meta","За изпращане на съобщение е необходим профил."));
+  detail.append(messageSection);
   if(values.length){const section=node("section","panel"),grid=node("div","attrs");section.append(node("h2","","Характеристики"));for(const [key,value] of values){grid.append(node("div","attr",key+": "+String(value)));}section.append(grid);detail.append(section);}
   status.hidden=true;detail.hidden=false;
  }catch(err){console.error("Hitmigo detail:",err);status.textContent="Не успяхме да заредим обявата. Опитай отново.";status.className="notice";}
