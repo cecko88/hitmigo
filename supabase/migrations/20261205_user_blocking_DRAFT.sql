@@ -13,7 +13,13 @@ CREATE OR REPLACE FUNCTION public.hitmigo_enforce_user_block()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = '' AS $$
 BEGIN
-  IF auth.uid() IS NULL OR auth.uid() IS DISTINCT FROM NEW.user_id THEN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+  IF TG_OP = 'UPDATE' AND public.is_hitmigo_admin() THEN
+    RETURN NEW;
+  END IF;
+  IF auth.uid() IS DISTINCT FROM NEW.user_id THEN
     RAISE EXCEPTION 'Invalid account for ad operation';
   END IF;
   IF EXISTS (SELECT 1 FROM public.hitmigo_blocked_users WHERE user_id = auth.uid()) THEN
