@@ -270,6 +270,8 @@
     </div>
 
     <div id="user-panel" class="hidden">
+      <h3>Моите съобщения</h3>
+      <p><a href="messages.html">✉️ Отвори разговорите</a></p>
       <h3>Моите обяви</h3>
       <button type="button" onclick="closeProfilePage(); document.getElementById('publish-section').scrollIntoView({behavior:'smooth'})">Добави обява</button>
       <div id="my-ads-list"></div>
@@ -448,6 +450,13 @@
       placeholder="Например: Кърджали"
     >
 
+    <label for="ad-contact-phone">Телефон за тази обява (по желание)</label>
+    <input id="ad-contact-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="Например: 08...">
+    <label style="display:flex;align-items:center;gap:8px;font-weight:normal">
+      <input id="ad-show-phone" type="checkbox" style="width:auto;margin:0">
+      Показвай телефона ми публично в тази обява
+    </label>
+    <p class="notice">Телефонът е скрит, докато не поставиш отметката.</p>
     <label for="ad-image">Снимка</label>
     <input
       id="ad-image"
