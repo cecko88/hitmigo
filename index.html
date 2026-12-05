@@ -448,6 +448,13 @@
       placeholder="Например: Кърджали"
     >
 
+    <label for="ad-contact-phone">Телефон за тази обява (по желание)</label>
+    <input id="ad-contact-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="Например: 08...">
+    <label style="display:flex;align-items:center;gap:8px;font-weight:normal">
+      <input id="ad-show-phone" type="checkbox" style="width:auto;margin:0">
+      Показвай телефона ми публично в тази обява
+    </label>
+    <p class="notice">Телефонът е скрит, докато не поставиш отметката.</p>
     <label for="ad-image">Снимка</label>
     <input
       id="ad-image"
@@ -613,7 +620,7 @@
 
 <script src="hitmigo-filters.js?v=8"></script>
 <script src="hitmigo-advanced-filters.js?v=2"></script>
-<script src="hitmigo-ads.js?v=15"></script>
+<script src="hitmigo-ads.js?v=16"></script>
 
 <script>
   (function () {
