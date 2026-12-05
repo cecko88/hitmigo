@@ -68,7 +68,46 @@
       await refresh();
 
     });
+    const usersSection = document.createElement("section");
+    usersSection.setAttribute("aria-label", "Потребители");
+    usersSection.innerHTML = '<h2>Потребители</h2><button type="button" data-users-refresh>Обнови потребителите</button><p data-users-status>Зареждане…</p><div data-users></div>';
+    container.append(usersSection);
+    const usersStatus = usersSection.querySelector("[data-users-status]");
+    const usersList = usersSection.querySelector("[data-users]");
+    async function refreshUsers() {
+      usersStatus.textContent = "Зареждане…";
+      const { data, error } = await db.rpc("admin_list_hitmigo_users");
+      if (error) { usersStatus.textContent = "Управлението на потребители изисква настройка в Supabase: " + error.message; return; }
+      usersList.replaceChildren();
+      for (const user of data || []) {
+        const item = document.createElement("article");
+        item.style.cssText = "padding:12px;border-bottom:1px solid #ddd;overflow-wrap:anywhere";
+        const title = document.createElement("strong");
+        title.textContent = user.email || user.user_id;
+        const details = document.createElement("p");
+        details.textContent = "Обяви: " + user.ad_count + (user.is_blocked ? " · Блокиран" : " · Активен");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = user.is_blocked ? "Отблокирай" : "Блокирай";
+        button.disabled = user.user_id === auth.user.id;
+        button.addEventListener("click", async () => {
+          if (!confirm((user.is_blocked ? "Да отблокирам ли " : "Да блокирам ли ") + (user.email || "този потребител") + "?")) return;
+          button.disabled = true;
+          const { error: actionError } = await db.rpc("admin_set_hitmigo_user_blocked", {
+            p_user_id: user.user_id, p_blocked: !user.is_blocked
+          });
+          if (actionError) { usersStatus.textContent = "Грешка: " + actionError.message; button.disabled = false; return; }
+          await refreshUsers();
+          await refresh();
+        });
+        item.append(title, details, button);
+        usersList.append(item);
+      }
+      usersStatus.textContent = "Показани " + (data || []).length + " потребители";
+    }
+    usersSection.querySelector("[data-users-refresh]").addEventListener("click", refreshUsers);
     await refresh();
+    await refreshUsers();
   }
   window.HitmigoAdmin = { mount };
 })();
