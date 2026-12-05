@@ -67,6 +67,10 @@
       attributes["Вид"] = subsubcategory;
     }
 
+    // Only the explicitly consented contact phone is stored on the public ad.
+    const showPhone = $("ad-show-phone")?.checked === true;
+    const phone = getValue("ad-contact-phone");
+    if (showPhone && phone) attributes["Телефон за връзка"] = phone;
     return attributes;
   }
 
@@ -248,6 +252,7 @@
         "ad-description",
         "ad-price",
         "ad-city",
+        "ad-contact-phone",
         "ad-image"
       ].forEach((id) => {
         const element = $(id);
@@ -263,6 +268,7 @@
         );
       }
 
+      if ($("ad-show-phone")) $("ad-show-phone").checked = false;
       // The ad is already saved; a refresh failure must not be reported as a publish failure.
       try {
         await loadAds();
@@ -475,7 +481,8 @@
      */
     const excludedKeys = [
       "Подкатегория",
-      "Вид"
+      "Вид",
+      "Телефон за връзка"
     ];
 
     const details = Object.entries(attributes)
@@ -648,12 +655,14 @@
     $("ad-cancel-edit")?.classList.add("hidden");
     $("ad-existing-image")?.classList.add("hidden");
     setField("ad-image", "");
+    setField("ad-contact-phone", "");
+    if ($("ad-show-phone")) $("ad-show-phone").checked = false;
     $("publish-section")?.querySelector("h2")?.replaceChildren(document.createTextNode("Публикувай обява"));
   }
 
   function cancelAdEdit() {
     resetEditState();
-    ["ad-title","ad-description","ad-price","ad-city"].forEach(id => setField(id, ""));
+    ["ad-title","ad-description","ad-price","ad-city","ad-contact-phone"].forEach(id => setField(id, ""));
     setField("ad-category", "");
     $("ad-category")?.dispatchEvent(new Event("change", { bubbles: true }));
   }
@@ -673,6 +682,8 @@
       setField("ad-description", current.description);
       setField("ad-price", current.price);
       setField("ad-city", current.city);
+      setField("ad-contact-phone", current.attributes?.["Телефон за връзка"] || "");
+      if ($("ad-show-phone")) $("ad-show-phone").checked = !!current.attributes?.["Телефон за връзка"];
       setField("ad-category", current.category);
       $("ad-category")?.dispatchEvent(new Event("change", { bubbles: true }));
       const attributes = current.attributes || {};
