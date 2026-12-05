@@ -796,5 +796,16 @@
   })();
 </script>
 
+<script>
+(async function () {
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return;
+    const { data, error } = await db.rpc("is_hitmigo_admin");
+    const link = document.getElementById("admin-link");
+    if (link && !error && data === true) link.hidden = false;
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>
