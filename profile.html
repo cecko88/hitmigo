@@ -270,6 +270,7 @@
     </div>
 
     <div id="user-panel" class="hidden">
+      <p><a href="admin.html" id="admin-link" hidden>🛡️ Админ панел</a></p>
       <h3>Моите съобщения</h3>
       <p><a href="messages.html">✉️ Отвори разговорите</a></p>
       <h3>Моите обяви</h3>
@@ -795,5 +796,16 @@
   })();
 </script>
 
+<script>
+(async function () {
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return;
+    const { data, error } = await db.rpc("is_hitmigo_admin");
+    const link = document.getElementById("admin-link");
+    if (link && !error && data === true) link.hidden = false;
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>

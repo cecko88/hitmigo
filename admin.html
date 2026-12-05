@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Админ панел | Hitmigo</title>
+<style>body{margin:0;background:#f4f6f9;color:#202938;font:16px/1.5 system-ui,Arial}main{max-width:1000px;margin:20px auto;padding:16px}section{background:white;border-radius:12px;padding:18px}button{padding:10px 15px;background:#1565c0;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.5}a{color:#1565c0}</style></head>
+<body><main><p><a href="profile.html">← Моят профил</a></p><h1>🛡️ Админ панел</h1><p id="status" role="status">Проверка на администраторския достъп…</p><section id="admin" hidden></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="hitmigo-auth.js"></script><script src="hitmigo-admin.js"></script>
+<script>(async function(){const status=document.getElementById("status"),panel=document.getElementById("admin");try{
+const {data:{user},error:authError}=await db.auth.getUser();
+if(authError||!user){status.textContent="Влез в профила си, за да продължиш.";return;}
+const {data:allowed,error}=await db.rpc("is_hitmigo_admin");
+if(error||allowed!==true){status.textContent="Този профил няма администраторски права.";return;}
+panel.hidden=false;status.textContent="Управление на обявите";await window.HitmigoAdmin.mount(panel);
+}catch(e){status.textContent="Неуспешна проверка: "+e.message;}})();</script></body></html>
