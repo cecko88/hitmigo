@@ -16,7 +16,7 @@ async function start(){
  const id=new URLSearchParams(location.search).get("id");
  if(!id||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){status.textContent="Невалиден адрес на обява.";status.className="notice";return;}
  try{
-  const {data:ad,error}=await db.from("ads").select("id,title,description,price,category,city,image_url,attributes,car_brand,car_model,created_at,user_id").eq("id",id).maybeSingle();
+  const {data:ad,error}=await db.from("ads").select("id,title,description,price,category,city,image_url,attributes,car_brand,car_model,created_at,user_id").eq("id",id).eq("is_hidden",false).maybeSingle();
   if(error)throw error;
   if(!ad){status.textContent="Обявата не е намерена или вече е изтрита.";return;}
   document.title=(ad.title||"Обява")+" | Hitmigo";

@@ -542,6 +542,7 @@
           "id,title,description,price,category,city," +
           "image_url,car_brand,car_model,attributes"
         )
+        .eq("is_hidden", false)
         .order("created_at", {
           ascending: false
         })
