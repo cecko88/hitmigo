@@ -26,6 +26,8 @@
 
   function getAttributeValues() {
     const attributes = {};
+    const sellerName = getValue("ad-seller-name");
+    if (sellerName) attributes["Име на продавача"] = sellerName;
 
     document.querySelectorAll("[data-ad-attribute]")
       .forEach((element) => {
@@ -161,6 +163,7 @@
     const priceText = getValue("ad-price");
     const category = getValue("ad-category");
     const city = getValue("ad-city");
+    const sellerName = getValue("ad-seller-name");
 
     if (!title) {
       alert("Въведи заглавие на обявата.");
@@ -193,6 +196,7 @@
       alert("Въведи град.");
       return;
     }
+    if (!sellerName) { alert("Въведи име на продавача."); return; }
 
     const publishButton = $("ad-submit-button");
 
@@ -268,6 +272,7 @@
         "ad-price",
         "ad-city",
         "ad-contact-phone",
+        "ad-seller-name",
         "ad-image"
       ].forEach((id) => {
         const element = $(id);
@@ -677,13 +682,14 @@
     $("ad-existing-image")?.classList.add("hidden");
     setField("ad-image", "");
     setField("ad-contact-phone", "");
+    setField("ad-seller-name", "");
     if ($("ad-show-phone")) $("ad-show-phone").checked = false;
     $("publish-section")?.querySelector("h2")?.replaceChildren(document.createTextNode("Публикувай обява"));
   }
 
   function cancelAdEdit() {
     resetEditState();
-    ["ad-title","ad-description","ad-price","ad-city","ad-contact-phone"].forEach(id => setField(id, ""));
+    ["ad-title","ad-description","ad-price","ad-city","ad-contact-phone","ad-seller-name"].forEach(id => setField(id, ""));
     setField("ad-category", "");
     $("ad-category")?.dispatchEvent(new Event("change", { bubbles: true }));
   }
@@ -705,6 +711,7 @@
       setField("ad-price", current.price);
       setField("ad-city", current.city);
       setField("ad-contact-phone", current.attributes?.["Телефон за връзка"] || "");
+      setField("ad-seller-name", current.attributes?.["Име на продавача"] || "");
       if ($("ad-show-phone")) $("ad-show-phone").checked = !!current.attributes?.["Телефон за връзка"];
       setField("ad-category", current.category);
       $("ad-category")?.dispatchEvent(new Event("change", { bubbles: true }));
@@ -750,6 +757,7 @@
     const category = getValue("ad-category");
     const city = getValue("ad-city");
     const price = Number(priceText);
+    if (!getValue("ad-seller-name")) { alert("Въведи име на продавача."); return; }
     if (!title || !description || !city || !category || !priceText ||
         !Number.isFinite(price) || price < 0) {
       alert("Попълни правилно заглавие, описание, цена, категория и град.");
