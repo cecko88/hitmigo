@@ -47,3 +47,37 @@ input,select,textarea{background:#f8f9ff;color:#17192e;border-color:#777b9b}
 .migo-hero-mascot{width:clamp(245px,30vw,355px);right:2%;top:2%}
 @media(max-width:700px){.migo-face.migo-mascot-img{width:94px;height:108px}.migo-hero-mascot{width:235px;right:-22px;top:1%;opacity:.30}.migo-brand{gap:8px}}
 @media(max-width:390px){.migo-face.migo-mascot-img{width:82px;height:96px}.migo-hero-mascot{width:205px;opacity:.25}}
+
+
+/* Fresh blue-and-green homepage, December 2026 */
+:root{color-scheme:light;--navy:#12365c;--panel:#ffffff;--yellow:#1fba82;--ink:#18344f;--muted:#5b7186}
+body{background:linear-gradient(180deg,#eaf7ff 0,#f5fbfa 360px,#f5f8fc 100%);color:var(--ink)}
+header{background:linear-gradient(110deg,#0868bd,#078bba 65%,#0b9b85);border-bottom:0;box-shadow:0 4px 18px #0b6ca522}
+header h1{color:#fff}header p{color:#e7fff9}
+section{background:#fff;border:1px solid #d9eaf0;box-shadow:0 8px 26px #164b7310}
+.hero{background:radial-gradient(circle at 88% 15%,#5ae0bd75,transparent 40%),linear-gradient(115deg,#0878c7,#0a9e92);color:#fff;min-height:230px}
+.hero p{color:#eafffa}.hero h2{color:#fff}
+.category-card{background:#f0f9ff;color:#174e73;border:1px solid #cce8f4;box-shadow:0 3px 9px #185a7610}
+.category-card:nth-child(3n+2){background:#edfcf4;border-color:#c8efd9;color:#146b53}
+.category-card:nth-child(3n){background:#f1f5ff;border-color:#dce5ff}
+.category-card:hover,.category-card.active{background:#d8f8ee;border-color:#16ad86;box-shadow:0 8px 18px #098d7524}
+button{background:#087dc1;color:white}button:hover{background:#0869a4}
+.secondary-button{background:#e6f3f7;color:#12516b}.secondary-button:hover{background:#d2eaf1}
+input,select,textarea{background:#fff;color:#18344f;border-color:#c6dce6}
+input:focus,select:focus,textarea:focus{outline:2px solid #19a78d;outline-offset:1px}
+.ad-card{background:#fff;border:1px solid #d9e8ef;border-radius:17px;box-shadow:0 6px 20px #134d6c13;transition:transform .2s,box-shadow .2s}
+.ad-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #134d6c20}
+.ad-card img{width:100%;height:220px;max-height:none;object-fit:cover;border-radius:12px;background:#e8f2f7}
+.ad-card h3{color:#114f83;line-height:1.35}
+.ad-card .ad-price{color:#087f69;font-weight:800;font-size:1.25rem}
+#ads-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+#ads-list .ad-card{margin:0}
+.notice{color:#526b7d}
+.profile-menu-button{background:#fff;color:#0873a8;border:1px solid #c7f3e8}
+.profile-menu-button:hover{background:#e4fff6}
+#profile-section{background:#fff;color:#18344f;border-color:#d9eaf0}
+#profile-section a{color:#0879ad}
+.hero-cta{display:inline-block;position:relative;z-index:2;background:#fff;color:#087f74;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:800;margin-top:10px;box-shadow:0 5px 15px #063b5b2e}
+.hero-cta:hover{background:#e9fff8}
+@media(max-width:700px){#ads-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ad-card{padding:10px}.ad-card img{height:150px}.ad-card h3{font-size:15px}.hero{min-height:210px}}
+@media(max-width:380px){#ads-list{grid-template-columns:1fr}.ad-card img{height:200px}}
