@@ -104,3 +104,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid #19a78d;outline-offset
 @media (max-width: 390px) {
   header .migo-face.migo-mascot-img { width: 104px; height: 120px; }
 }
+
+/* Balanced 30% larger mobile branding, while preserving the account button's position. */
+@media (max-width: 600px) {
+  header .migo-brand { gap: 7px; min-width: 0; }
+  header .migo-face.migo-mascot-img {
+    width: clamp(54px, 15vw, 65px);
+    height: auto;
+    flex: 0 0 auto;
+  }
+  header .migo-title { min-width: 0; }
+  header .migo-title h1 {
+    font-size: clamp(23px, 6.2vw, 31px);
+    line-height: 1.05;
+  }
+  header .migo-title p {
+    font-size: 13px;
+    line-height: 1.25;
+    overflow-wrap: normal;
+  }
+}
