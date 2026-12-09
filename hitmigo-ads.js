@@ -483,7 +483,9 @@
       ad.description || ""
     );
 
+    const categoryBadge = makeElement("span", "ad-category-badge", ad.category || "Други");
     card.append(
+      categoryBadge,
       heading,
       price,
       categoryInfo,
