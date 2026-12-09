@@ -94,3 +94,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #19a78d;outline-offset
 @media(max-width:700px){.ad-card img{height:auto;aspect-ratio:4/3}}
 @media(max-width:380px){.ad-card img{height:auto}}
 @media(prefers-reduced-motion:reduce){.category-card{transition:none}}
+
+/* Mobile header: enlarge Migo within the available space; keep the profile control top-right. */
+@media (max-width: 700px) {
+  header .migo-face.migo-mascot-img { width: 118px; height: 134px; }
+  header .migo-brand { gap: 9px; min-width: 0; }
+  header .migo-title h1 { font-size: clamp(20px, 5.3vw, 26px); }
+}
+@media (max-width: 390px) {
+  header .migo-face.migo-mascot-img { width: 104px; height: 120px; }
+}
