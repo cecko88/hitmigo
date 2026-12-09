@@ -74,7 +74,7 @@
     return attributes;
   }
 
-  async function uploadImage(client, userId) {
+  async function uploadImage(client, userId, file) {
     const imageInput = $("ad-image");
 
     if (
@@ -85,7 +85,7 @@
       return null;
     }
 
-    const file = imageInput.files[0];
+    file = file || imageInput.files[0];
 
     const allowedMimeTypes = {
       "image/jpeg": "jpg",
@@ -135,6 +135,22 @@
     return data ? data.publicUrl : null;
   }
 
+  function getGallery(ad) {
+    const saved = ad?.attributes?._gallery;
+    const photos = Array.isArray(saved) ? saved.filter(url => typeof url === "string" && url.startsWith("https://")) : [];
+    if (ad?.image_url && !photos.includes(ad.image_url)) photos.unshift(ad.image_url);
+    return photos.slice(0, 5);
+  }
+  async function uploadPhotos(client, userId, existing = []) {
+    const files = Array.from($("ad-image")?.files || []);
+    if (files.length + existing.length > 5) throw new Error("Можеш да добавиш общо до 5 снимки.");
+    const urls = [...existing];
+    for (const file of files) {
+      const url = await uploadImage(client, userId, file);
+      if (url) urls.push(url);
+    }
+    return urls;
+  }
   let publishing = false;
 
   async function publishAd() {
@@ -216,10 +232,9 @@
           ? attributes["Модел"] || null
           : null;
 
-      const imageUrl = await uploadImage(
-        client,
-        user.id
-      );
+      const photos = await uploadPhotos(client, user.id);
+      const imageUrl = photos[0] || null;
+      attributes._gallery = photos;
 
       const ad = {
         user_id: user.id,
@@ -482,7 +497,8 @@
     const excludedKeys = [
       "Подкатегория",
       "Вид",
-      "Телефон за връзка"
+      "Телефон за връзка",
+      "_gallery"
     ];
 
     const details = Object.entries(attributes)
@@ -631,6 +647,7 @@
   let editingAd = null;
   let savingEdit = false;
   let removeExistingPhoto = false;
+  let editingPhotos = [];
 
   function setField(id, value) {
     const element = $(id);
@@ -651,6 +668,7 @@
   function resetEditState() {
     editingAd = null;
     removeExistingPhoto = false;
+    editingPhotos = [];
     const submit = $("ad-submit-button");
     if (submit) submit.textContent = "Публикувай обява";
     $("ad-cancel-edit")?.classList.add("hidden");
@@ -679,6 +697,7 @@
       if (error || !current) throw error || new Error("Обявата не е намерена.");
       editingAd = current;
       removeExistingPhoto = false;
+      editingPhotos = getGallery(current);
       setField("ad-title", current.title);
       setField("ad-description", current.description);
       setField("ad-price", current.price);
@@ -694,27 +713,24 @@
       populateAttributes(attributes);
       setField("ad-image", "");
       const imageBox = $("ad-existing-image");
-      if (imageBox) {
+      function refreshExistingPhotos() {
+        if (!imageBox) return;
         imageBox.replaceChildren();
-        if (current.image_url) {
+        imageBox.classList.toggle("hidden", !editingPhotos.length);
+        editingPhotos.forEach((url, index) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:inline-flex;flex-direction:column;align-items:center;margin:6px;gap:5px";
           const img = document.createElement("img");
-          img.src = current.image_url;
-          img.alt = "Текуща снимка";
-          img.style.cssText = "max-width:180px;max-height:180px;object-fit:contain;display:block;margin:8px 0";
+          img.src = url; img.alt = "Снимка " + (index + 1);
+          img.style.cssText = "width:110px;height:90px;object-fit:cover;border-radius:8px";
           const remove = document.createElement("button");
-          remove.type = "button";
-          remove.className = "secondary-button";
-          remove.textContent = "Премахни снимката";
-          remove.addEventListener("click", () => {
-            removeExistingPhoto = true;
-            img.remove();
-            remove.remove();
-            imageBox.append("Снимката ще бъде премахната при запазване.");
-          });
-          imageBox.append(img, remove);
-          imageBox.classList.remove("hidden");
-        } else imageBox.classList.add("hidden");
+          remove.type = "button"; remove.className = "secondary-button";
+          remove.textContent = "Премахни";
+          remove.addEventListener("click", () => { editingPhotos.splice(index, 1); refreshExistingPhotos(); });
+          wrap.append(img, remove); imageBox.append(wrap);
+        });
       }
+      refreshExistingPhotos();
       $("publish-section").querySelector("h2").textContent = "Редактирай обява";
       $("ad-submit-button").textContent = "Запази промените";
       $("ad-cancel-edit").classList.remove("hidden");
@@ -746,8 +762,9 @@
       const { data: auth, error: authError } = await client.auth.getUser();
       if (authError || !auth?.user) throw new Error("Влез в профила си.");
       const attributes = getAttributeValues();
-      let imageUrl = removeExistingPhoto ? null : editingAd.image_url;
-      if ($("ad-image")?.files?.length) imageUrl = await uploadImage(client, auth.user.id);
+      const photos = await uploadPhotos(client, auth.user.id, editingPhotos);
+      const imageUrl = photos[0] || null;
+      attributes._gallery = photos;
       const changes = {
         title, description, price, category, city,
         attributes, image_url: imageUrl,
@@ -794,16 +811,16 @@
       if (authError || !auth?.user) throw new Error("Влез в профила си.");
       // Resolve only this user's image inside the expected public Storage bucket.
       // Never remove arbitrary URLs or another user's files.
-      let imagePath = null;
-      if (ad.image_url) {
+      const imagePaths = [];
+      for (const photoUrl of getGallery(ad)) {
         try {
-          const url = new URL(ad.image_url);
+          const url = new URL(photoUrl);
           const marker = "/storage/v1/object/public/ad-images/";
           const index = url.pathname.indexOf(marker);
           if (index !== -1) {
             const path = decodeURIComponent(url.pathname.slice(index + marker.length));
             if (path.startsWith(auth.user.id + "/") && !path.split("/").includes("..")) {
-              imagePath = path;
+              imagePaths.push(path);
             }
           }
         } catch (parseError) {
@@ -819,9 +836,9 @@
       } catch (refreshError) {
         console.warn("Hitmigo post-delete refresh failed:", refreshError);
       }
-      if (imagePath) {
+      if (imagePaths.length) {
         const { error: storageError } = await client.storage
-          .from("ad-images").remove([imagePath]);
+          .from("ad-images").remove(imagePaths);
         if (storageError) {
           console.error("Hitmigo image cleanup failed:", storageError);
           alert("Обявата е изтрита, но снимката не можа да се премахне от хранилището: " + storageError.message);
@@ -829,7 +846,7 @@
           alert("Обявата е изтрита успешно.");
         }
       } else {
-        alert(ad.image_url
+        alert(getGallery(ad).length
           ? "Обявата е изтрита. Снимката не е разпозната като файл от твоята папка в хранилището."
           : "Обявата е изтрита успешно.");
       }
