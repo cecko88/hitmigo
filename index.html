@@ -216,7 +216,18 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .profile-menu-button::before { content: "♙"; content: "👤"; font-size: 17px; flex-shrink: 0; }
+    .profile-menu-button::before { content: "👤"; font-size: 14px; flex-shrink: 0; }
+    /* Keep the profile control compact and clear of the logo on phones. */
+    @media (max-width: 600px) {
+      header .profile-menu-wrap { position: static; display: flex; justify-content: flex-end; margin-top: 6px; }
+      header .profile-menu-button {
+        max-width: min(65vw, 190px);
+        min-height: 36px;
+        padding: 7px 11px;
+        gap: 5px;
+        font-size: 13px;
+      }
+    }
     .profile-menu-button:hover, .profile-menu-button:focus-visible {
       background: linear-gradient(135deg, #2196f3, #1565c0);
       color: #fff;
