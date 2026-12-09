@@ -3,6 +3,7 @@
 <title>Обява | Hitmigo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#182536;font:16px/1.55 system-ui,Arial,sans-serif}header{background:#fff;border-bottom:1px solid #dde3ea;padding:18px max(20px,calc((100% - 1040px)/2))}header a{color:#155bb4;text-decoration:none;font-weight:700}main{max-width:1040px;margin:24px auto;padding:0 18px}.panel{background:white;border:1px solid #e1e5ec;border-radius:14px;padding:24px;margin:14px 0}h1{font-size:clamp(24px,4vw,36px);margin:0 0 12px;overflow-wrap:anywhere}.price{font-size:28px;font-weight:800;color:#1565c0}.meta{color:#566779}.photo{width:100%;max-height:560px;object-fit:contain;background:#f3f5f7;border-radius:10px}.description{white-space:pre-wrap;overflow-wrap:anywhere}.attrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.attr{background:#f5f7fa;padding:10px;border-radius:8px}.back{display:inline-block;margin:6px 0 18px;color:#155bb4}.notice{color:#8b2525}a:focus-visible{outline:3px solid #155bb4}
+.gallery-main{position:relative}.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:#ffffffdc;color:#123;padding:10px 14px;font-size:24px;cursor:pointer}.gallery-prev{left:8px}.gallery-next{right:8px}.gallery-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gallery-thumbs button{border:2px solid transparent;border-radius:8px;padding:2px;background:white;cursor:pointer}.gallery-thumbs button.active{border-color:#1565c0}.gallery-thumbs img{width:75px;height:65px;object-fit:cover;border-radius:5px}
 </style></head><body><header><a href="./">Hitmigo</a></header><main>
 <a class="back" href="./">← Назад към обявите</a><div id="status" role="status">Зареждане на обявата...</div><div id="detail" hidden></div>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="hitmigo-auth.js"></script>
@@ -22,13 +23,29 @@ async function start(){
   document.title=(ad.title||"Обява")+" | Hitmigo";
   const heading=node("h1","",ad.title||"Обява"),box=node("section","panel");
   box.append(heading,node("div","price",price(ad.price)));
-  if(ad.image_url){const img=node("img","photo");img.src=ad.image_url;img.alt=ad.title||"Снимка на обявата";img.referrerPolicy="no-referrer";img.onerror=()=>img.remove();box.append(img);}
+  const saved=Array.isArray(ad.attributes?._gallery)?ad.attributes._gallery.filter(u=>typeof u==="string"&&u.startsWith("https://")):[];
+  const photos=[...saved];if(ad.image_url&&!photos.includes(ad.image_url))photos.unshift(ad.image_url);
+  if(photos.length){
+    let selected=0;
+    const main=node("div","gallery-main"),img=node("img","photo"),thumbs=node("div","gallery-thumbs");
+    img.alt=ad.title||"Снимка на обявата";img.referrerPolicy="no-referrer";
+    const buttons=[];
+    function show(i){selected=(i+photos.length)%photos.length;img.src=photos[selected];buttons.forEach((b,n)=>{b.classList.toggle("active",n===selected);b.setAttribute("aria-pressed",String(n===selected));});}
+    main.append(img);
+    if(photos.length>1){
+      for(const [cls,delta,label,symbol] of [["gallery-prev",-1,"Предишна снимка","‹"],["gallery-next",1,"Следваща снимка","›"]]){
+        const btn=node("button","gallery-arrow "+cls,symbol);btn.type="button";btn.setAttribute("aria-label",label);btn.addEventListener("click",()=>show(selected+delta));main.append(btn);
+      }
+      photos.forEach((url,i)=>{const b=node("button");b.type="button";b.setAttribute("aria-label","Снимка "+(i+1));const t=node("img");t.src=url;t.alt="";b.append(t);b.addEventListener("click",()=>show(i));buttons.push(b);thumbs.append(b);});
+    }
+    show(0);box.append(main);if(photos.length>1)box.append(thumbs);
+  }
   box.append(node("p","meta",[ad.category,ad.city].filter(Boolean).join(" • ")));
   if(ad.created_at){const d=new Date(ad.created_at);if(!Number.isNaN(d.getTime()))box.append(node("p","meta","Публикувана: "+new Intl.DateTimeFormat("bg-BG",{dateStyle:"medium"}).format(d)));}
   detail.append(box);
   const desc=node("section","panel");desc.append(node("h2","","Описание"),node("p","description",ad.description||"Няма добавено описание."));detail.append(desc);
   const attributes=ad.attributes&&typeof ad.attributes==="object"&&!Array.isArray(ad.attributes)?ad.attributes:{};
-  const values=Object.entries(attributes).filter(([k,v])=>k!=="Телефон за връзка"&&v!==null&&v!==undefined&&String(v).trim());
+  const values=Object.entries(attributes).filter(([k,v])=>k!=="Телефон за връзка"&&k!=="_gallery"&&v!==null&&v!==undefined&&String(v).trim());
   if(ad.car_brand&&!attributes["Марка"])values.push(["Марка",ad.car_brand]);
   if(ad.car_model&&!attributes["Модел"])values.push(["Модел",ad.car_model]);
   const contact=attributes["Телефон за връзка"];
