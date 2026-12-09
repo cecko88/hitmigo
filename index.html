@@ -252,8 +252,8 @@
         placeholder="Парола"
       >
 
-      <div id="registration-extra">
-        <label for="auth-confirm-password">Потвърди паролата (при регистрация)</label>
+      <div id="registration-extra" class="hidden">
+        <label for="auth-confirm-password">Потвърди паролата</label>
         <input id="auth-confirm-password" type="password" autocomplete="new-password" placeholder="Повтори паролата">
         <label for="auth-accept-terms" style="display:block; margin:10px 0;">
           <input id="auth-accept-terms" type="checkbox">
@@ -262,13 +262,21 @@
         <p><a href="https://github.com/cecko88/hitmigo/blob/draft/legal-registration-2026-11/docs/privacy-policy.draft.md" target="_blank" rel="noopener noreferrer">Проект на Политика за поверителност</a> — документите още не са окончателни.</p>
       </div>
 
-      <button type="button" onclick="handleLogin()">
+      <button type="button" id="login-button" onclick="handleLogin()">
         Вход
       </button>
 
-      <button type="button" onclick="handleRegister()">
+      <button type="button" id="register-button" onclick="showRegistrationForm()">
         Регистрация
       </button>
+      <button type="button" id="submit-register-button" class="hidden" onclick="handleRegister()">Създай профил</button>
+      <button type="button" id="back-login-button" class="secondary-button hidden" onclick="showLoginForm()">← Към вход</button>
+      <p><button type="button" id="forgot-password-button" class="secondary-button" onclick="requestPasswordReset()">Забравена парола?</button></p>
+      <div id="new-password-form" class="hidden">
+        <label for="new-password">Нова парола</label>
+        <input id="new-password" type="password" autocomplete="new-password" minlength="6">
+        <button type="button" onclick="saveNewPassword()">Запази новата парола</button>
+      </div>
     </div>
 
     <div id="user-panel" class="hidden">
@@ -515,6 +523,55 @@
   window.addEventListener("hashchange", renderProfileRoute);
   window.addEventListener("popstate", renderProfileRoute);
   document.addEventListener("DOMContentLoaded", renderProfileRoute);
+
+  function showRegistrationForm() {
+    document.getElementById("registration-extra").classList.remove("hidden");
+    document.getElementById("login-button").classList.add("hidden");
+    document.getElementById("register-button").classList.add("hidden");
+    document.getElementById("forgot-password-button").classList.add("hidden");
+    document.getElementById("submit-register-button").classList.remove("hidden");
+    document.getElementById("back-login-button").classList.remove("hidden");
+    document.getElementById("auth-message").textContent = "";
+  }
+  function showLoginForm() {
+    document.getElementById("registration-extra").classList.add("hidden");
+    document.getElementById("login-button").classList.remove("hidden");
+    document.getElementById("register-button").classList.remove("hidden");
+    document.getElementById("forgot-password-button").classList.remove("hidden");
+    document.getElementById("submit-register-button").classList.add("hidden");
+    document.getElementById("back-login-button").classList.add("hidden");
+    document.getElementById("auth-message").textContent = "";
+  }
+  async function requestPasswordReset() {
+    const email = document.getElementById("auth-email").value.trim();
+    const message = document.getElementById("auth-message");
+    if (!email) { message.textContent = "Първо въведи имейла си."; return; }
+    try {
+      const { error } = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) throw error;
+      message.textContent = "Ако има профил с този имейл, ще получиш линк за възстановяване.";
+    } catch (error) { message.textContent = error.message || "Неуспешно изпращане."; }
+  }
+  async function saveNewPassword() {
+    const password = document.getElementById("new-password").value;
+    const message = document.getElementById("auth-message");
+    if (password.length < 6) { message.textContent = "Паролата трябва да е поне 6 символа."; return; }
+    try {
+      const { error } = await db.auth.updateUser({ password });
+      if (error) throw error;
+      document.getElementById("new-password-form").classList.add("hidden");
+      message.textContent = "Паролата е променена успешно.";
+    } catch (error) { message.textContent = error.message || "Грешка при промяната."; }
+  }
+  db.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      document.getElementById("auth-forms").classList.remove("hidden");
+      document.getElementById("user-panel").classList.add("hidden");
+      document.getElementById("new-password-form").classList.remove("hidden");
+    }
+  });
 
   async function handleLogin() {
     const email = document.getElementById("auth-email").value.trim();
