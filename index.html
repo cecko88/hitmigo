@@ -224,7 +224,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 10px 12px;
+        padding: 10px 124px 10px 12px;
         text-align: left;
       }
       header .migo-brand {
@@ -239,12 +239,13 @@
       header .migo-title h1 { font-size: clamp(18px, 5vw, 24px); }
       header .migo-title p { font-size: 10px; line-height: 1.2; }
       header .profile-menu-wrap {
-        position: static;
+        position: absolute;
+        top: 10px;
+        right: 10px;
         display: flex;
-        flex: 0 1 auto;
         justify-content: flex-end;
-        min-width: 0;
-        max-width: 38%;
+        width: auto;
+        max-width: 110px;
         margin: 0;
       }
       header .profile-menu-button {
@@ -737,7 +738,7 @@
 
     const user = error ? null : data.user;
     const menuButton = document.getElementById("profile-menu-button");
-    if (menuButton) menuButton.textContent = user ? (String(user.user_metadata?.hitmigo_name || "").trim() || user.email || "Моят профил") : "Вход";
+    if (menuButton) menuButton.textContent = user ? (String(user.user_metadata?.hitmigo_name || "").trim().split(/\s+/)[0] || user.email || "Моят профил") : "Вход";
 
     document.getElementById("auth-forms")
       .classList.toggle("hidden", !!user);
