@@ -45,11 +45,11 @@ async function start(){
   detail.append(box);
   const desc=node("section","panel");desc.append(node("h2","","Описание"),node("p","description",ad.description||"Няма добавено описание."));detail.append(desc);
   const attributes=ad.attributes&&typeof ad.attributes==="object"&&!Array.isArray(ad.attributes)?ad.attributes:{};
-  const values=Object.entries(attributes).filter(([k,v])=>k!=="Телефон за връзка"&&k!=="_gallery"&&v!==null&&v!==undefined&&String(v).trim());
+  const values=Object.entries(attributes).filter(([k,v])=>k!=="Телефон за връзка"&&k!=="Име на продавача"&&k!=="_gallery"&&v!==null&&v!==undefined&&String(v).trim());
   if(ad.car_brand&&!attributes["Марка"])values.push(["Марка",ad.car_brand]);
   if(ad.car_model&&!attributes["Модел"])values.push(["Модел",ad.car_model]);
   const contact=attributes["Телефон за връзка"];
-  if(contact){const section=node("section","panel");section.append(node("h2","","Връзка с продавача"));const a=node("a","","📞 "+contact);a.href="tel:"+String(contact).replace(/[^+0-9]/g,"");section.append(a);detail.append(section);}
+  if(contact||attributes["Име на продавача"]){const section=node("section","panel");section.append(node("h2","","Връзка с продавача"));if(attributes["Име на продавача"])section.append(node("p","","Име: "+attributes["Име на продавача"]));const a=node("a","","📞 "+contact);a.href="tel:"+String(contact).replace(/[^+0-9]/g,"");if(contact)section.append(a);detail.append(section);}
   const messageSection=node("section","panel");messageSection.append(node("h2","","Свържи се с продавача"));
   const messageLink=node("a","","✉️ Пиши на продавача");
   messageLink.href="messages.html?ad="+encodeURIComponent(ad.id);
