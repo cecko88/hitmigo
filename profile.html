@@ -227,7 +227,7 @@
 <header>
   <div class="migo-brand"><img class="migo-face migo-mascot-img" src="migo-mascot.svg" alt="Миго намига, показва палец нагоре и носи шапка MIGO" width="108" height="122"><div class="migo-title"><h1>Hitmigo</h1><p>Обяви, които намираш мигом! 👍</p></div></div>
   <div class="profile-menu-wrap">
-    <a id="profile-menu-button" class="profile-menu-button" href="profile.html">👤 Моят профил</a>
+    <a id="profile-menu-button" class="profile-menu-button" href="profile.html">Вход</a>
   </div>
 </header>
 
@@ -641,6 +641,7 @@
       };
       const { error } = await db.auth.updateUser({ data: details });
       if (error) throw error;
+      await updateUserPanel();
       message.textContent = "✅ Данните са запазени успешно!";
       message.style.display = "block";
       message.style.background = "#e6f7e9";
@@ -662,6 +663,8 @@
     const { data, error } = await db.auth.getUser();
 
     const user = error ? null : data.user;
+    const menuButton = document.getElementById("profile-menu-button");
+    if (menuButton) menuButton.textContent = user ? (String(user.user_metadata?.hitmigo_name || "").trim() || user.email || "Моят профил") : "Вход";
 
     document.getElementById("auth-forms")
       .classList.toggle("hidden", !!user);
