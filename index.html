@@ -195,8 +195,33 @@
 
     header { position: relative; }
     .profile-menu-wrap { position: absolute; top: 12px; right: 12px; z-index: 20; }
-    .profile-menu-button { background: #fff; color: #1565c0; padding: 9px 12px; font-size: 14px; }
-    .profile-menu-button:hover { background: #eaf2ff; }
+    .profile-menu-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: min(48vw, 260px);
+      min-height: 44px;
+      padding: 11px 17px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1976d2, #0d47a1);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      box-shadow: 0 3px 10px rgba(0,30,90,.24);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .profile-menu-button::before { content: "♙"; content: "👤"; font-size: 17px; flex-shrink: 0; }
+    .profile-menu-button:hover, .profile-menu-button:focus-visible {
+      background: linear-gradient(135deg, #2196f3, #1565c0);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0,30,90,.32);
+    }
     #profile-section { display: none; max-width: 1000px; margin: 24px auto; padding: 20px; background: #fff; color: #202938; border-radius: 12px; }
     body.profile-page #profile-section { display: block; }
     #profile-section #my-ads-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
