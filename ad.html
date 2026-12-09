@@ -2,7 +2,7 @@
 <html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Обява | Hitmigo</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#182536;font:16px/1.55 system-ui,Arial,sans-serif}header{background:#fff;border-bottom:1px solid #dde3ea;padding:18px max(20px,calc((100% - 1040px)/2))}header a{color:#155bb4;text-decoration:none;font-weight:700}main{max-width:1040px;margin:24px auto;padding:0 18px}.panel{background:white;border:1px solid #e1e5ec;border-radius:14px;padding:24px;margin:14px 0}h1{font-size:clamp(24px,4vw,36px);margin:0 0 12px;overflow-wrap:anywhere}.price{font-size:28px;font-weight:800;color:#1565c0}.meta{color:#566779}.photo{width:100%;max-height:560px;object-fit:contain;background:#f3f5f7;border-radius:10px}.description{white-space:pre-wrap;overflow-wrap:anywhere}.attrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.attr{background:#f5f7fa;padding:10px;border-radius:8px}.back{display:inline-block;margin:6px 0 18px;color:#155bb4}.notice{color:#8b2525}a:focus-visible{outline:3px solid #155bb4}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#182536;font:16px/1.55 system-ui,Arial,sans-serif}header{background:#fff;border-bottom:1px solid #dde3ea;padding:18px max(20px,calc((100% - 1040px)/2))}header a{color:#155bb4;text-decoration:none;font-weight:700}main{max-width:1040px;margin:24px auto;padding:0 18px}.panel{background:white;border:1px solid #e1e5ec;border-radius:14px;padding:24px;margin:14px 0}h1{font-size:clamp(24px,4vw,36px);margin:0 0 12px;overflow-wrap:anywhere}.price{font-size:28px;font-weight:800;color:#1565c0}.meta{color:#566779}.photo{width:100%;max-height:560px;object-fit:contain;background:#f3f5f7;border-radius:10px}.description{white-space:pre-wrap;overflow-wrap:anywhere}.attrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.attr{background:#f5f7fa;padding:10px;border-radius:8px}.back{display:inline-block;margin:6px 0 18px;color:#155bb4}.notice{color:#8b2525}a:focus-visible{outline:3px solid #155bb4}.contact-actions{display:flex;gap:10px;flex-wrap:wrap}.contact-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border-radius:9px;background:#155bb4;color:#fff;text-decoration:none;font-weight:700}.contact-action:hover{background:#104789}.contact-action:focus-visible{outline:3px solid #155bb4;outline-offset:3px}.contact-name{margin:8px 0 12px;font-weight:600}
 .gallery-main{position:relative}.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:#ffffffdc;color:#123;padding:10px 14px;font-size:24px;cursor:pointer}.gallery-prev{left:8px}.gallery-next{right:8px}.gallery-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gallery-thumbs button{border:2px solid transparent;border-radius:8px;padding:2px;background:white;cursor:pointer}.gallery-thumbs button.active{border-color:#1565c0}.gallery-thumbs img{width:75px;height:65px;object-fit:cover;border-radius:5px}
 </style></head><body><header><a href="./">Hitmigo</a></header><main>
 <a class="back" href="./">← Назад към обявите</a><div id="status" role="status">Зареждане на обявата...</div><div id="detail" hidden></div>
@@ -48,13 +48,19 @@ async function start(){
   const values=Object.entries(attributes).filter(([k,v])=>k!=="Телефон за връзка"&&k!=="Име на продавача"&&k!=="_gallery"&&v!==null&&v!==undefined&&String(v).trim());
   if(ad.car_brand&&!attributes["Марка"])values.push(["Марка",ad.car_brand]);
   if(ad.car_model&&!attributes["Модел"])values.push(["Модел",ad.car_model]);
-  const contact=attributes["Телефон за връзка"];
-  if(contact||attributes["Име на продавача"]){const section=node("section","panel");section.append(node("h2","","Контакт с продавача"));if(attributes["Име на продавача"])section.append(node("p","","Име: "+attributes["Име на продавача"]));const a=node("a","","📞 "+contact);a.href="tel:"+String(contact).replace(/[^+0-9]/g,"");if(contact)section.append(a);detail.append(section);}
-  const messageSection=node("section","panel");messageSection.append(node("h2","","Свържи се с продавача"));
-  const messageLink=node("a","","✉️ Пиши на продавача");
-  messageLink.href="messages.html?ad="+encodeURIComponent(ad.id);
-  messageSection.append(messageLink,node("p","meta","За изпращане на съобщение е необходим профил."));
-  detail.append(messageSection);
+  const contact=String(attributes["Телефон за връзка"]||"").trim();
+  const sellerName=String(attributes["Име на продавача"]||"").trim();
+  const contactSection=node("section","panel");
+  contactSection.append(node("h2","","Контакт с продавача"));
+  if(sellerName)contactSection.append(node("p","contact-name",sellerName));
+  const actions=node("div","contact-actions");
+  const dial=contact.replace(/[^+0-9]/g,"");
+  if(contact&&dial){const call=node("a","contact-action","📞 Обади се");call.href="tel:"+dial;actions.append(call);}
+  const message=node("a","contact-action","✉️ Съобщение");
+  message.href="messages.html?ad="+encodeURIComponent(ad.id);
+  actions.append(message);
+  contactSection.append(actions);
+  detail.append(contactSection);
   if(values.length){const section=node("section","panel"),grid=node("div","attrs");section.append(node("h2","","Характеристики"));for(const [key,value] of values){grid.append(node("div","attr",key+": "+String(value)));}section.append(grid);detail.append(section);}
   status.hidden=true;detail.hidden=false;
  }catch(err){console.error("Hitmigo detail:",err);status.textContent="Не успяхме да заредим обявата. Опитай отново.";status.className="notice";}
