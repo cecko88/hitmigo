@@ -463,9 +463,11 @@
     <input
       id="ad-image"
       type="file"
-      accept="image/*"
+      accept="image/jpeg,image/png,image/webp,image/gif,image/heic"
+      multiple
     >
 
+    <p class="notice">До 5 снимки. Първата е основна. Всяка снимка — до 10 MB.</p>
     <div id="ad-existing-image" class="hidden"></div>
     <button type="button" id="ad-cancel-edit" class="secondary-button hidden" onclick="cancelAdEdit()">Отказ</button>
     <button type="button" id="ad-submit-button" onclick="submitAdForm()">
@@ -627,7 +629,7 @@
 
 <script src="hitmigo-filters.js?v=8"></script>
 <script src="hitmigo-advanced-filters.js?v=2"></script>
-<script src="hitmigo-ads.js?v=17"></script>
+<script src="hitmigo-ads.js?v=18"></script>
 
 <script>
   (function () {
