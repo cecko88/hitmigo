@@ -61,7 +61,24 @@ async function start(){
   message.href="messages.html?ad="+encodeURIComponent(ad.id);
   actions.append(message);
   if(ad.user_id){const more=node("a","contact-action","Виж всички обяви на продавача");more.href="seller.html?id="+encodeURIComponent(ad.user_id);actions.append(more);}
+  const reportToggle=node("button","contact-action","⚑ Сигнализирай за обява");
+  reportToggle.type="button";reportToggle.style.cssText="border:0;cursor:pointer;background:#626e80";
+  actions.append(reportToggle);
+  const reportForm=node("form","");reportForm.hidden=true;
+  reportForm.style.cssText="margin-top:16px;padding:14px;background:#f5f7fa;border-radius:10px";
+  const reasonLabel=node("label","","Причина за сигнала");reasonLabel.htmlFor="report-reason";
+  const reason=node("select","");reason.id="report-reason";reason.required=true;
+  for(const [value,label] of [["","Избери причина"],["Измама или подозрителна обява","Измама или подозрителна обява"],["Спам или дублирана обява","Спам или дублирана обява"],["Неподходящо съдържание","Неподходящо съдържание"],["Грешна информация","Грешна информация"],["Друго","Друго"]]){const opt=node("option","",label);opt.value=value;reason.append(opt);}
+  reason.style.cssText="display:block;width:100%;max-width:420px;padding:10px;margin:8px 0 14px";
+  const notesLabel=node("label","","Допълнителна информация (по желание)");notesLabel.htmlFor="report-notes";
+  const notes=node("textarea","");notes.id="report-notes";notes.rows=3;notes.maxLength=1000;notes.style.cssText="display:block;width:100%;max-width:520px;padding:10px;margin:8px 0 14px";
+  const send=node("button","contact-action","Изпрати сигнал");send.type="submit";send.style.cssText="border:0;cursor:pointer";
+  const hint=node("p","meta","Ще се отвори имейл приложението ти с подготвен сигнал. Изпрати имейла, за да получим сигнала.");
+  reportForm.append(reasonLabel,reason,notesLabel,notes,send,hint);
+  reportToggle.addEventListener("click",()=>{reportForm.hidden=!reportForm.hidden;if(!reportForm.hidden)reason.focus();});
+  reportForm.addEventListener("submit",event=>{event.preventDefault();if(!reason.value)return;const subject="Сигнал за обява в Hitmigo: "+ad.id;const body="Причина: "+reason.value+"\\nОбява: "+location.origin+"/ad.html?id="+encodeURIComponent(ad.id)+"\\nID: "+ad.id+"\\n\\nДопълнителна информация:\\n"+notes.value.trim();location.href="mailto:hitmigo@abv.bg?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);});
   contactSection.append(actions);
+  contactSection.append(reportForm);
   detail.append(contactSection);
   if(values.length){const section=node("section","panel"),grid=node("div","attrs");section.append(node("h2","","Характеристики"));for(const [key,value] of values){grid.append(node("div","attr",key+": "+String(value)));}section.append(grid);detail.append(section);}
   status.hidden=true;detail.hidden=false;
