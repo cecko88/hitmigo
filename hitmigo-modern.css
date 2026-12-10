@@ -124,3 +124,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid #19a78d;outline-offset
     overflow-wrap: normal;
   }
 }
+
+/* Compact responsive listing grid: two cards even on narrow phones. */
+#ads-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:stretch; }
+#ads-list .ad-card { min-width:0; margin:0; padding:11px; overflow:hidden; }
+#ads-list .ad-card img { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; }
+#ads-list .ad-card h3 { font-size:15px; line-height:1.3; margin:9px 0 6px; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+#ads-list .ad-card p { margin:6px 0; overflow-wrap:anywhere; }
+#ads-list .ad-card .ad-description { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:12px; line-height:1.4; }
+#ads-list .ad-card .ad-category-info { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px !important; }
+#ads-list .ad-card .ad-city { font-size:12px; }
+#ads-list .ad-card .ad-details { display:none; }
+#ads-list .ad-card .ad-price { font-size:16px !important; }
+@media(max-width:950px) { #ads-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:650px) { #ads-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } #ads-list .ad-card { padding:8px; } #ads-list .ad-card h3 { font-size:13px; } #ads-list .ad-card .ad-price { font-size:15px !important; } #ads-list .ad-card .ad-category-badge { font-size:10px; } }
