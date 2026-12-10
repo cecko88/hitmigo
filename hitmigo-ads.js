@@ -185,6 +185,31 @@
     }
     return urls;
   }
+  // Client-side friction only; enforce abuse limits in Supabase as well.
+  const POST_COOLDOWN_MS = 45 * 1000;
+  function normalizedAdText(value) {
+    return String(value || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase("bg");
+  }
+  function lastPostKey(userId) { return "hitmigo-last-post-" + userId; }
+  function checkLocalPostCooldown(userId) {
+    try {
+      const last = Number(localStorage.getItem(lastPostKey(userId)) || 0);
+      const wait = POST_COOLDOWN_MS - (Date.now() - last);
+      if (wait > 0) throw new Error("Изчакай още " + Math.ceil(wait / 1000) + " секунди преди следващата обява. Няма ограничение за общия брой обяви.");
+    } catch (error) { if (error.message && error.message.startsWith("Изчакай")) throw error; }
+  }
+  async function checkRecentDuplicate(client, userId, title, description) {
+    const { data, error } = await client.from("ads")
+      .select("title,description")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) { console.warn("Duplicate check unavailable:", error.message); return; }
+    const t = normalizedAdText(title), d = normalizedAdText(description);
+    if ((data || []).some(ad => normalizedAdText(ad.title) === t && normalizedAdText(ad.description) === d)) {
+      throw new Error("Вече имаш обява със същото заглавие и описание. Вместо дубликат редактирай съществуващата.");
+    }
+  }
   let publishing = false;
 
   async function publishAd() {
@@ -252,6 +277,8 @@
       }
 
       const user = authData.user;
+      checkLocalPostCooldown(user.id);
+      await checkRecentDuplicate(client, user.id, title, description);
       const attributes = getAttributeValues();
 
       /*
@@ -296,6 +323,7 @@
         );
       }
 
+      try { localStorage.setItem(lastPostKey(user.id), String(Date.now())); } catch (_) {}
       alert("Обявата е публикувана успешно!");
 
       [
