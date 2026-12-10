@@ -743,7 +743,7 @@
       $("publish-section").querySelector("h2").textContent = "Редактирай обява";
       $("ad-submit-button").textContent = "Запази промените";
       $("ad-cancel-edit").classList.remove("hidden");
-      $("publish-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof openPublishDialog === "function") openPublishDialog();
     } catch (error) {
       alert("Неуспешно отваряне на обявата: " + error.message);
     }
@@ -791,6 +791,7 @@
       } catch (refreshError) {
         console.warn("Hitmigo post-edit refresh failed:", refreshError);
       }
+      if (typeof closePublishDialog === "function") closePublishDialog();
       alert("Промените са запазени успешно.");
     } catch (error) {
       alert("Неуспешно запазване: " + error.message);
