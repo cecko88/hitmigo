@@ -574,6 +574,7 @@
       card.appendChild(detailsBox);
     }
 
+    if (ad.id && window.HitmigoFavorites) { const favorite = window.HitmigoFavorites.button(ad.id); favorite.style.margin = "8px"; card.appendChild(favorite); }
     return card;
   }
 
