@@ -577,78 +577,86 @@
     return card;
   }
 
+  const ADS_PAGE_SIZE = 24;
   let loadRequestNumber = 0;
+  let nextAdsOffset = 0;
+  let hasMoreAds = true;
+  let loadingMoreAds = false;
+
+  function getMoreAdsButton(container) {
+    let button = $("hitmigo-load-more-ads");
+    if (!button) {
+      button = makeElement("button", "", "Зареди още обяви");
+      button.id = "hitmigo-load-more-ads";
+      button.type = "button";
+      button.style.cssText = "display:block;margin:22px auto;padding:12px 28px;border-radius:10px;cursor:pointer;";
+      container.insertAdjacentElement("afterend", button);
+      button.addEventListener("click", () => fetchNextAdsPage(loadRequestNumber));
+    }
+    return button;
+  }
+
+  async function fetchNextAdsPage(requestNumber) {
+    const container = $("ads-list");
+    if (!container || loadingMoreAds || !hasMoreAds || requestNumber !== loadRequestNumber) return;
+    const button = getMoreAdsButton(container);
+    loadingMoreAds = true;
+    button.disabled = true;
+    button.textContent = "Зареждане...";
+    button.style.display = "block";
+    try {
+      const client = getDb();
+      const search = getSearchText();
+      let displayed = 0;
+      // Scan source rows in small batches so client-side category/search filters
+      // still find matching listings beyond the first 200 records.
+      while (displayed < ADS_PAGE_SIZE && hasMoreAds && requestNumber === loadRequestNumber) {
+        const { data, error } = await client.from("ads")
+          .select("id,title,description,price,category,city,image_url,car_brand,car_model,attributes")
+          .eq("is_hidden", false)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(nextAdsOffset, nextAdsOffset + ADS_PAGE_SIZE - 1);
+        if (requestNumber !== loadRequestNumber) return;
+        if (error) throw new Error(error.message);
+        const batch = data || [];
+        nextAdsOffset += batch.length;
+        if (batch.length < ADS_PAGE_SIZE) hasMoreAds = false;
+        for (const ad of batch) {
+          if (!matchesCategory(ad) || !matchesSubcategory(ad) || !matchesSearch(ad, search)) continue;
+          container.appendChild(renderAd(ad));
+          displayed++;
+        }
+      }
+      if (!container.children.length) {
+        container.appendChild(makeElement("p", "notice", "Няма намерени обяви по избраните критерии."));
+      }
+    } catch (error) {
+      if (requestNumber !== loadRequestNumber) return;
+      console.error("Hitmigo load error:", error);
+      if (!container.children.length) container.textContent = "Не успяхме да заредим обявите. " + (error.message || "Опитай отново.");
+      else button.textContent = "Грешка — опитай отново";
+    } finally {
+      if (requestNumber === loadRequestNumber) {
+        loadingMoreAds = false;
+        button.disabled = false;
+        if (button.textContent !== "Грешка — опитай отново") button.textContent = "Зареди още обяви";
+        button.style.display = hasMoreAds ? "block" : "none";
+      }
+    }
+  }
 
   async function loadAds() {
     const container = $("ads-list");
-
     if (!container) return;
-
-    const currentRequest = ++loadRequestNumber;
-
-    container.textContent = "Зареждане на обявите...";
-
-    try {
-      const client = getDb();
-
-      const { data, error } = await client
-        .from("ads")
-        .select(
-          "id,title,description,price,category,city," +
-          "image_url,car_brand,car_model,attributes"
-        )
-        .eq("is_hidden", false)
-        .order("created_at", {
-          ascending: false
-        })
-        .limit(200);
-
-      if (currentRequest !== loadRequestNumber) {
-        return;
-      }
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      const search = getSearchText();
-
-      const ads = (data || []).filter((ad) => {
-        return (
-          matchesCategory(ad) &&
-          matchesSubcategory(ad) &&
-          matchesSearch(ad, search)
-        );
-      });
-
-      container.replaceChildren();
-
-      if (!ads.length) {
-        const message = makeElement(
-          "p",
-          "notice",
-          "Няма намерени обяви по избраните критерии."
-        );
-
-        container.appendChild(message);
-        return;
-      }
-
-      ads.forEach((ad) => {
-        container.appendChild(renderAd(ad));
-      });
-
-    } catch (error) {
-      if (currentRequest !== loadRequestNumber) {
-        return;
-      }
-
-      console.error("Hitmigo load error:", error);
-
-      container.textContent =
-        "Не успяхме да заредим обявите. " +
-        (error.message || "Опитай отново.");
-    }
+    const requestNumber = ++loadRequestNumber;
+    nextAdsOffset = 0;
+    hasMoreAds = true;
+    loadingMoreAds = false;
+    container.replaceChildren();
+    const button = getMoreAdsButton(container);
+    button.style.display = "none";
+    await fetchNextAdsPage(requestNumber);
   }
 
   /*
