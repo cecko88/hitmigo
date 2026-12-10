@@ -603,6 +603,7 @@
     }
 
     if (ad.id && window.HitmigoFavorites) { const favorite = window.HitmigoFavorites.button(ad.id); favorite.style.margin = "8px"; card.appendChild(favorite); }
+    if (ad.id && window.HitmigoShare) card.appendChild(window.HitmigoShare.button(ad.id, ad.title));
     return card;
   }
 
