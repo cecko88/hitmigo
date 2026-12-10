@@ -7,7 +7,7 @@
 </style></head><body><header><a href="./">Hitmigo</a></header><main>
 <a class="back" href="./">← Назад към обявите</a><div id="status" role="status">Зареждане на обявата...</div><div id="detail" hidden></div>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="hitmigo-auth.js"></script>
-<script>
+<script src="hitmigo-favorites.js?v=1"></script><script>
 (function(){
 "use strict";
 const status=document.getElementById("status"),detail=document.getElementById("detail");
@@ -23,6 +23,7 @@ async function start(){
   document.title=(ad.title||"Обява")+" | Hitmigo";
   const heading=node("h1","",ad.title||"Обява"),box=node("section","panel");
   box.append(heading,node("div","price",price(ad.price)));
+  if(window.HitmigoFavorites)box.append(window.HitmigoFavorites.button(ad.id));
   const saved=Array.isArray(ad.attributes?._gallery)?ad.attributes._gallery.filter(u=>typeof u==="string"&&u.startsWith("https://")):[];
   const photos=[...saved];if(ad.image_url&&!photos.includes(ad.image_url))photos.unshift(ad.image_url);
   if(photos.length){
