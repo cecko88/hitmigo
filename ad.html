@@ -59,6 +59,7 @@ async function start(){
   const message=node("a","contact-action","✉️ Съобщение");
   message.href="messages.html?ad="+encodeURIComponent(ad.id);
   actions.append(message);
+  if(ad.user_id){const more=node("a","contact-action","Виж всички обяви на продавача");more.href="seller.html?id="+encodeURIComponent(ad.user_id);actions.append(more);}
   contactSection.append(actions);
   detail.append(contactSection);
   if(values.length){const section=node("section","panel"),grid=node("div","attrs");section.append(node("h2","","Характеристики"));for(const [key,value] of values){grid.append(node("div","attr",key+": "+String(value)));}section.append(grid);detail.append(section);}
