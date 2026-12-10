@@ -76,6 +76,35 @@
     return attributes;
   }
 
+  // Resize photos locally before uploading; no extra service or storage required.
+  async function optimizePhoto(file) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return file;
+    if (typeof createImageBitmap !== "function") return file;
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
+      // Never replace an image with a larger file or an empty conversion.
+      if (!blob || !blob.size || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+    } catch (error) {
+      console.warn("Photo optimization unavailable; using original:", error);
+      return file;
+    } finally {
+      if (bitmap && typeof bitmap.close === "function") bitmap.close();
+    }
+  }
+
   async function uploadImage(client, userId, file) {
     const imageInput = $("ad-image");
 
@@ -106,6 +135,9 @@
       throw new Error("Снимката трябва да е с размер над 0 и до 10 MB.");
     }
 
+    file = await optimizePhoto(file);
+    const uploadExtension = allowedMimeTypes[file.type];
+
     const uniqueId =
       typeof crypto !== "undefined" &&
       typeof crypto.randomUUID === "function"
@@ -114,7 +146,7 @@
           Math.random().toString(36).slice(2);
 
     const filePath =
-      userId + "/" + uniqueId + "." + safeExtension;
+      userId + "/" + uniqueId + "." + uploadExtension;
 
     const { error } = await client.storage
       .from("ad-images")
