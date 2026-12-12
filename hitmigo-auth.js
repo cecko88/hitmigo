@@ -39,6 +39,9 @@ async function registerUser(email, password) {
     throw new Error(error.message);
   }
 
+  if (data.user && Array.isArray(window.dataLayer)) {
+    window.dataLayer.push({ event: data.session ? "hitmigo_sign_up" : "hitmigo_registration_pending", method: "email" });
+  }
   alert(data.session ? "Регистрацията е успешна!" : "Провери имейла си за потвърждение!");
   return data;
 }
