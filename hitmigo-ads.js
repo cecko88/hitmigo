@@ -324,6 +324,9 @@
       }
 
       try { localStorage.setItem(lastPostKey(user.id), String(Date.now())); } catch (_) {}
+      if (Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({ event: "hitmigo_ad_published", ad_category: category });
+      }
       alert("Обявата е публикувана успешно!");
 
       [
