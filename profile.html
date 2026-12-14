@@ -585,11 +585,6 @@
   function toggleProfileMenu() { window.location.href = "profile.html"; }
   function closeProfilePage() { window.location.href = "index.html"; }
   document.addEventListener("click", (event) => {
-    if (document.body.classList.contains("profile-page") && event.target.closest("#my-ads-list button")) {
-      if (event.target.textContent.trim() === "Редактирай") window.location.href = "index.html#publish-section";
-    }
-  }, true);
-  document.addEventListener("click", (event) => {
     if (event.target.closest('a[href="#profile"]')) requestAnimationFrame(renderProfileRoute);
   });
   window.addEventListener("hashchange", renderProfileRoute);
