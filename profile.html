@@ -547,8 +547,10 @@
     <input
       id="ad-image"
       type="file"
-      accept="image/*"
+      accept="image/jpeg,image/png,image/webp,image/gif,image/heic"
+      multiple
     >
+    <p class="notice">До 5 снимки. Първата е основна. Всяка снимка — до 10 MB.</p>
 
     <div id="ad-existing-image" class="hidden"></div>
     <button type="button" id="ad-cancel-edit" class="secondary-button hidden" onclick="cancelAdEdit()">Отказ</button>
