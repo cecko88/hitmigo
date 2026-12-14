@@ -268,6 +268,9 @@
     #profile-section #my-ads-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
     .profile-details { margin-top: 24px; border-top: 1px solid #ddd; padding-top: 14px; }
     body.profile-page main, body.profile-page .hero { display: none; }
+    body.profile-page.editing-ad main { display: block; }
+    body.profile-page.editing-ad #profile-section, body.profile-page.editing-ad main > section:not(#publish-section) { display: none; }
+    body.profile-page.editing-ad #publish-section { display: block !important; max-width: 900px; margin: 24px auto; }
     #profile-section button { margin: 3px 4px 6px 0; }
     .hidden {
       display: none !important;
