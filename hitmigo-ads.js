@@ -746,6 +746,7 @@
   }
 
   function resetEditState() {
+    document.body.classList.remove("editing-ad");
     editingAd = null;
     removeExistingPhoto = false;
     editingPhotos = [];
@@ -816,7 +817,12 @@
       $("publish-section").querySelector("h2").textContent = "Редактирай обява";
       $("ad-submit-button").textContent = "Запази промените";
       $("ad-cancel-edit").classList.remove("hidden");
-      if (typeof openPublishDialog === "function") openPublishDialog();
+      if (document.body.classList.contains("profile-page")) {
+        document.body.classList.add("editing-ad");
+        $("publish-section")?.scrollIntoView({ behavior: "instant", block: "start" });
+      } else if (typeof openPublishDialog === "function") {
+        openPublishDialog();
+      }
     } catch (error) {
       alert("Неуспешно отваряне на обявата: " + error.message);
     }
